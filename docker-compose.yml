@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  app:
+    image: php:8.1-fpm
+    container_name: caisse_app
+    working_dir: /var/www
+    volumes:
+      - ./backend:/var/www
+    depends_on:
+      - db
+
+  web:
+    image: nginx:alpine
+    container_name: caisse_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./backend:/var/www
+      - ./backend/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  db:
+    image: postgres:15
+    container_name: caisse_db
+    environment:
+      POSTGRES_USER: caisse
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: caisse_db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  db_data:
